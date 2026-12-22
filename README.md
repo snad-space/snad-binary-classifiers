@@ -1,4 +1,5 @@
 # SNAD binary classifiers
+[![Documentation Status](https://readthedocs.org/projects/snad-binary-classifiers/badge/?version=latest)](https://snad-binary-classifiers.readthedocs.io/en/latest/)
 
 Two random forests for [ZTF DR23 light-curve features](https://snad.space/features/).
 The real–bogus classifier (RB) scores whether a signal is real. The supernova
