@@ -20,7 +20,7 @@ For ZTF DR24, see the [models and feature extractors on Hugging Face](https://hu
 
 - [RB](rb_clf_V2/) and [SN](sn_clf/) contain the published models, notebooks and results.
   The SN analysis is described in [Semenikhin et al. (2026)](https://doi.org/10.1016/j.ascom.2026.101126).
-- [ZTF field maps](ztf_field_map/) and the [TNS submission bot](TNS_submit/) are separate projects in this repository.
+- [ZTF field maps](ztf_field_map/) contains notebooks, data and figures used to produce sky maps for the published studies.
 
 <details>
 <summary>Development</summary>
