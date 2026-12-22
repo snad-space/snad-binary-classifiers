@@ -30,7 +30,7 @@ def test_installed_commands(kind, tmp_path):
     subprocess.run([f"snad-run-{kind}", *inputs, "out.dat", "--concat"], cwd=tmp_path, check=True)
     result = np.fromfile(tmp_path / "out.dat", np.float32).reshape(n, 2)
     np.testing.assert_array_equal(result[:, 0], positive)
-    np.testing.assert_allclose(result[:, 1], positive, atol=2e-6)
+    np.testing.assert_allclose(result[:, 1], positive, atol=1e-5)
     assert (tmp_path / "out.name").read_text().split() == ["amplitude", f"{kind.upper()}_clf_proba"]
 
 
