@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snad-binary-classifiers"
+version = "0.1.0"
+description = "Real–bogus and supernova classifiers for ZTF light curves"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "onnx",
+    "onnxruntime>=1.18",
+    # Since 1.9, class weights also change bootstrap sampling in random forests.
+    "scikit-learn>=1.5,<1.9",
+    "skl2onnx>=1.18",
+]
+
+[project.optional-dependencies]
+analysis = ["coniferest>=0.2.5", "matplotlib"]
+test = ["pytest", "ruff==0.17.8"]
+
+[project.scripts]
+snad-train-rb = "snad_binary_classifiers.train:train_rb"
+snad-train-sn = "snad_binary_classifiers.train:train_sn"
+snad-run-rb = "snad_binary_classifiers.predict:run_rb"
+snad-run-sn = "snad_binary_classifiers.predict:run_sn"
+snad-leaf-accuracy = "snad_binary_classifiers.leaves:main"
+snad-download-lc = "snad_binary_classifiers.images:main"
+
+[project.urls]
+Source = "https://github.com/snad-space/snad-binary-classifiers"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+snad_binary_classifiers = ["data/*.json", "data/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+include = ["src/**/*.py", "tests/**/*.py", "docs/conf.py", "pyproject.toml"]
+
+[tool.ruff.lint]
+extend-select = ["I"]

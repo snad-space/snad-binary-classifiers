@@ -1,14 +1,37 @@
-This repository contains code related to the construction and validation of binary classifiers used for anomaly detection among objects in ZTF DR23. 
-The classifiers are trained and applied using the dr23-features feature set, which is provided [here](https://snad.space/features/).
+# SNAD binary classifiers
+[![Documentation Status](https://readthedocs.org/projects/snad-binary-classifiers/badge/?version=latest)](https://snad-binary-classifiers.readthedocs.io/en/latest/)
 
-`rb_clf_V2`
-A real–bogus classifier trained on the updated AKB database.
+Two random forests for [ZTF DR23 light-curve features](https://snad.space/features/).
+The real–bogus classifier (RB) scores whether a signal is real. The supernova
+classifier (SN) scores whether an object is a supernova.
 
-`sn_clf`
-A supernova vs. non-supernova classifier. The positive class consists of 674 spectroscopically confirmed supernovae from the ZTF Bright Transient Survey (BTS), selected after visual inspection. The negative class includes 10,000 randomly selected objects from ZTF DR23, as well as all objects from the AKB database excluding those labeled as supernovae. More details are described in corresponding [directory](https://github.com/snad-space/snad-binary-classifiers/tree/master/sn_clf).
+Install from the repository root with Python 3.10 or later.
 
-`ztf_field_map`
-Code for constructing a sky map showing the coverage of ZTF fields.
+```sh
+python -m pip install .
+```
 
-`TNS_submit`
-Code for submitting new objects to the Transient Name Server (TNS) using the SNAD bot.
+[Try both models on one object](docs/tutorial.rst) using data in this repository.
+To work with your own data, see [scoring and training](docs/how-to.rst),
+[command reference](docs/reference.rst) and [training samples](docs/training.rst).
+
+For ZTF DR24, see the [models and feature extractors on Hugging Face](https://huggingface.co/snad-space/ztf-dr24-sn-rb-classifiers).
+
+## Research materials
+
+- [RB](rb_clf_V2/) and [SN](sn_clf/) contain the published models, notebooks and results.
+  The SN analysis is described in [Semenikhin et al. (2026)](https://doi.org/10.1016/j.ascom.2026.101126).
+- [ZTF field maps](ztf_field_map/) contains notebooks, data and figures used to produce sky maps for the published studies.
+
+<details>
+<summary>Development</summary>
+
+```sh
+python -m pip install -e '.[test,analysis]' -r docs/requirements.txt
+python -m pytest
+ruff check
+ruff format --check
+python -m sphinx -W -b html docs docs/_build/html
+```
+
+</details>

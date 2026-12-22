@@ -37,3 +37,13 @@ umap/
 AGN/
 pineforest_output_budget50/
 pineforest_output_budget30/
+
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+docs/_build/
+
+/TNS_submit/
