@@ -23,6 +23,15 @@ The model path includes the ``.onnx`` suffix.
 * ``--concat`` writes the full matrix with an extra score column. For
   ``out.dat``, the companion ``out.name`` ends in ``RB_clf_proba`` or
   ``SN_clf_proba``.
+* ``--akb`` accepts a JSON array of records with an integer ``oid`` and a list
+  of ``tags``. ``--bts`` accepts a CSV with an ``OID`` column.
+
+Training defaults
+-----------------
+
+Both forests use seed 42. The RB forest has 831 trees with a maximum
+depth of 18. The SN forest has 100 trees and class weights of 1 for
+negatives and 1,000 for positives.
 
 Research utilities
 ------------------

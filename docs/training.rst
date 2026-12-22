@@ -1,20 +1,27 @@
-How the samples differ
-======================
+How the training samples are selected
+=====================================
 
-The real–bogus classifier learns from AKB. After the tag exclusions in
-``rb_labels``, ``artefact`` means class 0 and the remaining objects are
-class 1. Its random forest has 831 trees and a maximum depth of 18.
+Both classifiers use object IDs to match labels to DR23 features. They
+apply the same initial tag filters to objects in the SNAD Anomaly
+Knowledge Base (AKB).
 
-The supernova classifier uses the 674 visually vetted BTS objects as
-positives. Negatives come from two groups. The first is the eligible
-AKB sample excluding ``SN``, ``SNIa``, ``SLSN``, ``CCSN`` and BTS positives.
-The second is 10,000 objects drawn without replacement outside both
-catalogues. The 100-tree forest gives a positive example 1,000 times
-the weight of a negative one. Use the resulting score to rank candidates.
-The weighting and the training class proportions affect its interpretation
-as a probability in the survey.
+**Real–bogus.** Among the selected AKB objects, those tagged ``artefact``
+are class 0. The rest are class 1.
 
-Both trainers use seed 42 and five shuffled folds. The SN split is
-stratified. Each command reports mean accuracy, ROC AUC and F1 with
-their standard deviations. As in the original scripts, it exports the
-first fold's forest if mean accuracy exceeds 0.7.
+**Supernova.** The default positive sample consists of 674 supernovae
+from the ZTF Bright Transient Survey (BTS) selected after visual
+inspection of their DR23 light curves. The negative sample has two groups.
+
+* AKB objects that pass the initial filters, excluding BTS positives
+  and objects tagged ``SN``, ``SNIa``, ``SLSN`` or ``CCSN``.
+* 10,000 objects drawn without replacement from outside both catalogues.
+  The trainer assumes these unlabelled objects are negatives.
+
+Each positive carries 1,000 times the weight of a negative. Because of
+this weighting and the sample composition, use the SN score to rank
+candidates. Estimating survey probabilities requires calibration.
+
+**Validation.** Both trainers report accuracy, ROC AUC and F1 across
+five shuffled folds. The SN split is stratified. When mean accuracy
+exceeds 0.7, the trainers export the first fold's forest, following
+the original analysis.

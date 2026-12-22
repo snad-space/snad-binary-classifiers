@@ -1,61 +1,59 @@
-Update data and models
-======================
+Score objects and train models
+==============================
+
+Score a field
+-------------
+
+Install the package with ``python -m pip install .`` from the repository root.
+For field 820, take the following input files from
+``dr23-features-collected_by_field`` in the
+`SNAD feature sets <https://snad.space/features/>`_.
+
+.. code-block:: bash
+
+   snad-run-rb dr23_oid_820.dat dr23_feature_820.dat feature_snad_clf_r_100.name \
+       rb_clf_V2/models/RBclf_dr23.onnx rb-820.dat
+   snad-run-sn dr23_oid_820.dat dr23_feature_820.dat feature_snad_clf_r_100.name \
+       sn_clf/models/SNclf_dr23.onnx sn-820.dat
+
+Each output contains one ``float32`` score per object in input order.
+
+Train a new model
+-----------------
+
+Use the files from ``dr23-features`` to include all fields. Each command
+selects its training sample by object ID and trains only on those rows.
+
+.. code-block:: bash
+
+   snad-train-rb sid_snad_clf_r_100.dat feature_snad_clf_r_100.dat \
+       feature_snad_clf_r_100.name rb.onnx
+   snad-train-sn sid_snad_clf_r_100.dat feature_snad_clf_r_100.dat \
+       feature_snad_clf_r_100.name sn.onnx
+
+Pass the resulting ``rb.onnx`` or ``sn.onnx`` to the corresponding scoring
+command above.
 
 Update labels
 -------------
 
-Training reads the installed AKB snapshot and the vetted BTS sample by
-default. To use a fresh AKB export, save it alongside the training inputs.
+Both trainers use the bundled labels by default. For current AKB labels,
+download the catalogue and add ``--akb akb.json`` to either training command.
 
 .. code-block:: bash
 
    curl -fL https://akb.ztf.snad.space/objects/ -o akb.json
 
-Each JSON record needs an integer ``oid`` and a list of ``tags``.
-For new SN positives, prepare a CSV named ``vetted.csv`` with an ``OID``
-column and one confirmed, visually checked object per row. The raw BTS
-crossmatch includes candidates that did not pass inspection.
-
-Pass ``--akb akb.json`` to either trainer and ``--bts vetted.csv`` to the SN
-trainer. Omit either option to keep its packaged catalogue. Each run matches
-the labels to the current OID file.
+To update the SN positives, visually inspect the light curves of the BTS
+matches. Save the selected object IDs in the ``OID`` column of ``bts.csv``,
+one per row. Add ``--bts bts.csv`` to ``snad-train-sn``.
 
 Update features
 ---------------
 
-Take the three matching files from `SNAD feature sets <https://snad.space/features/>`_
-under ``dr23-features``. The examples below use shorter local names.
+Replace the matrix, object IDs and column names together, keeping each
+row aligned with its ID and each column with its name. See :doc:`reference`.
 
-.. list-table::
-   :header-rows: 1
-
-   * - Source
-     - Local name
-   * - ``sid_snad_clf_r_100.dat``
-     - ``oids.dat``
-   * - ``feature_snad_clf_r_100.dat``
-     - ``features.dat``
-   * - ``feature_snad_clf_r_100.name``
-     - ``features.name``
-
-When adding a feature, append its values to each row and its name to
-the end of the names file. Keep the OIDs aligned with the rows. Retrain
-after changing column definitions or order.
-
-Train and apply a new model
----------------------------
-
-Use the full training catalogue. A single field may contain too few
-labelled objects. These commands write new models to the current directory.
-
-.. code-block:: bash
-
-   snad-train-rb oids.dat features.dat features.name rb.onnx --akb akb.json
-   snad-train-sn oids.dat features.dat features.name sn.onnx --akb akb.json --bts vetted.csv
-
-For a new field, use its own OIDs and features in training column order.
-
-.. code-block:: bash
-
-   snad-run-rb dr23_oid_820.dat dr23_feature_820.dat features.name rb.onnx rb-820.dat
-   snad-run-sn dr23_oid_820.dat dr23_feature_820.dat features.name sn.onnx sn-820.dat
+To add a feature, append its value to each row and its name to the names
+file. Retrain after changing any feature definition or column order.
+Use the same columns in the same order when scoring.

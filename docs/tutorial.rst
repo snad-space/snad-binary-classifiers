@@ -1,15 +1,14 @@
 Score one ZTF object
 ====================
 
-This example uses the first row of the archived SN training table and the
-published ONNX model. Run it from the repository root with Python 3.10 or later.
+Run these commands from the repository root with Python 3.10 or later.
+The example uses the first row of the DR23 supernova training table.
 
 .. code-block:: bash
 
    python -m pip install .
 
-Write the 47 feature columns preceding ``oid`` to a binary file. The columns
-after ``oid`` contain labels and earlier predictions.
+Write the object ID and the 47 features preceding it to the input files.
 
 .. code-block:: bash
 
@@ -21,18 +20,29 @@ after ``oid`` contain labels and earlier predictions.
    with open("sn_clf/data/train_data_big.csv") as f:
        rows = csv.reader(f)
        header, row = next(rows), next(rows)
+
    n = header.index("oid")
-   np.array([row[n]], dtype=np.uint64).tofile("oids.dat")
-   np.array(row[:n], dtype=np.float32).tofile("features.dat")
-   Path("features.name").write_text("\n".join(header[:n]) + "\n")
+   Path("demo").mkdir(exist_ok=True)
+   np.array([row[n]], dtype=np.uint64).tofile("demo/oids.dat")
+   np.array(row[:n], dtype=np.float32).tofile("demo/features.dat")
+   Path("demo/features.name").write_text("\n".join(header[:n]) + "\n")
    PY
 
-Run the classifier and read the score for OID ``647209400024306``.
+Run both classifiers on object ``647209400024306``.
 
 .. code-block:: bash
 
-   snad-run-sn oids.dat features.dat features.name sn_clf/models/SNclf_dr23.onnx sn.dat
-   python -c 'import numpy as np; print(np.fromfile("sn.dat", np.float32).round(2))'
+   snad-run-rb demo/oids.dat demo/features.dat demo/features.name \
+       rb_clf_V2/models/RBclf_dr23.onnx demo/rb.dat
+   snad-run-sn demo/oids.dat demo/features.dat demo/features.name \
+       sn_clf/models/SNclf_dr23.onnx demo/sn.dat
 
-The expected result is ``[0.89]``. This checks the installation and column
-order. Use held-out objects to measure performance.
+   python - <<'PY'
+   import numpy as np
+
+   for name in ("rb", "sn"):
+       print(name, np.fromfile(f"demo/{name}.dat", dtype=np.float32).round(2))
+   PY
+
+Expect ``[0.87]`` for RB and ``[0.89]`` for SN. Use held-out objects to
+measure performance.
